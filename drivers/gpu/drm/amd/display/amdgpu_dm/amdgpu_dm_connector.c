@@ -3896,6 +3896,33 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
 			if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
 				freesync_capable = true;
 		}
+	} else if (as_type == FREESYNC_TYPE_PCON_IN_WHITELIST &&
+		   connector->display_info.hdmi.vrr_cap.supported) {
+
+		struct drm_hdmi_vrr_cap *vrr_cap =
+			&connector->display_info.hdmi.vrr_cap;
+
+		amdgpu_dm_connector->min_vfreq = vrr_cap->vrr_min;
+		amdgpu_dm_connector->max_vfreq =
+			vrr_cap->vrr_max ?
+				vrr_cap->vrr_max :
+				connector->display_info.monitor_range.max_vfreq;
+
+		if (!amdgpu_dm_connector->max_vfreq) {
+			struct drm_display_mode *brr_mode =
+				amdgpu_dm_get_highest_refresh_rate_mode(
+					amdgpu_dm_connector, true);
+
+			if (brr_mode)
+				amdgpu_dm_connector->max_vfreq =
+					drm_mode_vrefresh(brr_mode);
+		}
+
+		freesync_capable = true;
+		connector->display_info.monitor_range.min_vfreq =
+			amdgpu_dm_connector->min_vfreq;
+		connector->display_info.monitor_range.max_vfreq =
+			amdgpu_dm_connector->max_vfreq;
 	}
 
 	/*
@@ -3910,9 +3937,8 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
 			amdgpu_dm_connector->min_vfreq;
 	}
 
-	/* HDMI/PCON without an EDID FreeSync VCP code is not FreeSync-capable. */
-	if ((sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A ||
-	     as_type == FREESYNC_TYPE_PCON_IN_WHITELIST) &&
+	/* HDMI < 2.1 without an EDID FreeSync VCP code is not FreeSync-capable. */
+	if (sink->sink_signal == SIGNAL_TYPE_HDMI_TYPE_A &&
 	    !sink->edid_caps.freesync_vcp_code)
 		freesync_capable = false;
 
