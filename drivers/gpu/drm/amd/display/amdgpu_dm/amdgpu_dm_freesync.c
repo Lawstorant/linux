@@ -386,8 +386,12 @@ void amdgpu_dm_update_stream_irq_parameters(
 						     VRR_STATE_INACTIVE;
 		}
 
+		const int as_type = dm_get_adaptive_sync_support_type(new_stream->link);
+
 		/* Enable freesync on desktop for HDMI */
-		if (dc_is_hdmi_signal(new_stream->signal))
+		if (dc_is_hdmi_signal(new_stream->signal) ||
+			    as_type == FREESYNC_TYPE_PCON_IN_WHITELIST ||
+			    as_type == FREESYNC_TYPE_PCON_HDMI_VRR_ONLY)
 			new_stream->freesync_on_desktop = true;
 	} else {
 		config.state = VRR_STATE_UNSUPPORTED;
