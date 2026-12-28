@@ -1753,6 +1753,9 @@ enum adaptive_sync_type dm_get_adaptive_sync_support_type(struct dc_link *link)
 		break;
 	}
 
+	if (as_type == FREESYNC_TYPE_PCON_IN_WHITELIST && DP_BRANCH_DEVICE_ID_2B02F0)
+		as_type = FREESYNC_TYPE_PCON_HDMI_VRR_ONLY;
+
 	return as_type;
 }
 EXPORT_IF_KUNIT(dm_get_adaptive_sync_support_type);

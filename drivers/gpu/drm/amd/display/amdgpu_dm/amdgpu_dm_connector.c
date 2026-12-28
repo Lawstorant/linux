@@ -3896,7 +3896,8 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
 			if (amdgpu_dm_connector->max_vfreq - amdgpu_dm_connector->min_vfreq > 10)
 				freesync_capable = true;
 		}
-	} else if (as_type == FREESYNC_TYPE_PCON_IN_WHITELIST &&
+	} else if ((as_type == FREESYNC_TYPE_PCON_IN_WHITELIST ||
+		    as_type == FREESYNC_TYPE_PCON_HDMI_VRR_ONLY) &&
 		   connector->display_info.hdmi.vrr_cap.supported) {
 
 		struct drm_hdmi_vrr_cap *vrr_cap =
