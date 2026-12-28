@@ -3919,6 +3919,9 @@ void amdgpu_dm_update_freesync_caps(struct drm_connector *connector,
 		}
 
 		freesync_capable = true;
+		amdgpu_dm_connector->pack_sdp_v1_3 = true;
+		amdgpu_dm_connector->as_type = as_type;
+
 		connector->display_info.monitor_range.min_vfreq =
 			amdgpu_dm_connector->min_vfreq;
 		connector->display_info.monitor_range.max_vfreq =
